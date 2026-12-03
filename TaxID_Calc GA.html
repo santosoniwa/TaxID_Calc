@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Tarif & Kalkulator Pajak Indonesia</title>
+  <style>
+    :root {
+      /* Palet Warna Coklat Milk Tea */
+      --primary: #7c583a;         /* Roasted Milk Tea Brown */
+      --primary-dark: #5c3e26;    /* Dark Brown Sugar */
+      --primary-light: #f3e8dd;   /* Creamy Milk Tea Tint */
+      --accent: #b87d4b;          /* Warm Caramel */
+      --accent-bg: #fbf4eb;       /* Soft Cream Badge */
+      --accent-text: #664224;     /* Deep Mocha Text */
+      --bg: #f7f2ec;              /* Warm Oat Milk Background */
+      --card: #fffdf9;            /* Vanilla Cream Card */
+      --surface: #f9f4ee;         /* Light Tea Surface */
+      --text: #3b2a1e;            /* Espresso Text */
+      --muted: #7a6454;           /* Muted Cocoa */
+      --border: #e3d5c5;          /* Biscuit Border */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #6e4c30 0%, #966b46 100%);
+      color: #fffdf9;
+      padding: 24px 30px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(124, 88, 58, 0.22);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    /* Navigasi Tab */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fffdf9;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(124, 88, 58, 0.25);
+    }
+
+    /* Konten Tab */
+    .tab-content {
+      display: none;
+      background: var(--card);
+      padding: 28px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(92, 62, 38, 0.05);
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 16px 0 8px;
+      color: var(--primary);
+    }
+
+    .formula-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      margin: 12px 0;
+      color: var(--primary-dark);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    /* Form Kalkulator & Pencarian */
+    .calc-box {
+      background: var(--surface);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d4c2ae;
+      border-radius: 6px;
+      font-size: 1rem;
+      background-color: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124, 88, 58, 0.15);
+    }
+
+    button.calc-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fffdf9;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.2s;
+    }
+
+    button.calc-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+      font-weight: bold;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      padding-top: 10px;
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .info-badge {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--accent-text);
+      margin-top: 14px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .item-card strong {
+      display: block;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .item-card p {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .search-bar {
+      margin: 14px 0 18px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Referensi Rumus & Tarif Pajak Indonesia</h1>
+    <p>Acuan tarif utama berdasarkan UU Harmonisasi Peraturan Perpajakan (UU HPP) & PP 58/2023 beserta simulasi perhitungan.</p>
+  </header>
+
+  <!-- Navigasi Jenis Pajak -->
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="openTab('ppn', this)">PPN (12%)</button>
+    <button type="button" class="tab-btn" onclick="openTab('non-ppn', this)">Non-BKP & Non-JKP (PPN)</button>
+    <button type="button" class="tab-btn" onclick="openTab('pph21', this)">PPh Pasal 21</button>
+    <button type="button" class="tab-btn" onclick="openTab('umkm', this)">PPh Final UMKM</button>
+    <button type="button" class="tab-btn" onclick="openTab('pph23', this)">PPh Pasal 23</button>
+    <button type="button" class="tab-btn" onclick="openTab('badan', this)">PPh Badan</button>
+  </div>
+
+  <!-- TAB 1: PPN -->
+  <div id="ppn" class="tab-content active">
+    <h2>Pajak Pertambahan Nilai (PPN)</h2>
+    <div class="grid-2">
+      <div>
+        <p>Tarif umum PPN adalah <strong>12%</strong> atas penyerahan Barang Kena Pajak (BKP) dan/atau Jasa Kena Pajak (JKP), kecuali atas barang/jasa yang dikecualikan dari objek PPN (Non-BKP & Non-JKP).</p>
+        <div class="formula-box">
+          PPN = Tarif PPN × Dasar Pengenaan Pajak (DPP)<br>
+          DPP Nilai Lain (Non-Mewah) = (11 / 12) × Harga Jual<br>
+          Non-BKP / Non-JKP = Tidak Dikenai PPN (Rp 0)
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Kategori Transaksi</th>
+              <th>Tarif Efektif</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Barang Mewah (PPnBM)</td>
+              <td>12% × Harga Jual</td>
+            </tr>
+            <tr>
+              <td>Barang/Jasa Umum (DPP Nilai Lain)</td>
+              <td>12% × (11/12) = 11% efektif</td>
+            </tr>
+            <tr>
+              <td>Ekspor BKP / JKP</td>
+              <td>0% (Faktur Pajak 04/01)</td>
+            </tr>
+            <tr>
+              <td>Non-BKP & Non-JKP (Pasal 4A UU PPN)</td>
+              <td>Tidak Dikenai PPN (Non-Objek)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-box">
+        <h3>Simulasi Hitung PPN</h3>
+        <div class="form-group">
+          <label>Kategori Objek Pajak</label>
+          <select id="ppn-type" onchange="hitungPPN()">
+            <option value="umum">BKP / JKP Umum (DPP Nilai Lain 11/12)</option>
+            <option value="mewah">BKP Mewah / PPnBM (Tarif Penuh 12%)</option>
+            <option value="non_objek">Non-BKP & Non-JKP (Tidak Dikenai PPN)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Harga Dasar / Nilai Transaksi (Rp)</label>
+          <input type="number" id="ppn-amount" value="10000000" min="0" oninput="hitungPPN()">
+        </div>
+        <button type="button" class="calc-btn" onclick="hitungPPN()">Hitung PPN</button>
+        <div class="result-box" id="ppn-result">
+          <div class="result-row"><span>Status Objek:</span><span id="res-ppn-status">Kena PPN</span></div>
+          <div class="result-row"><span>DPP:</span><span id="res-ppn-dpp">Rp 0</span></div>
+          <div class="result-row"><span>PPN Terutang:</span><span id="res-ppn-tax">Rp 0</span></div>
+          <div class="result-row"><span>Total Bayar:</span><span id="res-ppn-total">Rp 0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BARU: JENIS NON-BKP & NON-JKP -->
+  <div id="non-ppn" class="tab-content">
+    <h2>Daftar Jenis Non-BKP & Non-JKP (Pasal 4A UU PPN / UU HPP)</h2>
+    <p>Berdasarkan <strong>Pasal 4A UU PPN</strong> sebagaimana telah diubah dengan <strong>UU Nomor 7 Tahun 2021 (UU HPP)</strong>, jenis barang dan jasa berikut dikecualikan dari objek PPN (tidak dipungut PPN, tidak wajib diterbitkan Faktur Pajak, dan PPN Masukan terkait tidak dapat dikreditkan).</p>
+
+    <div class="search-bar">
+      <input type="text" id="search-non-ppn" placeholder="Cari kata kunci (misal: restoran, emas, hotel, parkir, katering, uang)..." onkeyup="filterNonPPN()">
+    </div>
+
+    <div class="grid-2" id="non-ppn-list">
+      <!-- Kolom Non-BKP -->
+      <div>
+        <h3>1. Jenis Barang Tidak Dikenai PPN (Non-BKP)</h3>
+        
+        <div class="item-card searchable-item">
+          <strong>1. Makanan dan Minuman yang Disajikan di Tempat Usaha</strong>
+          <p>Meliputi makanan dan minuman yang disajikan di hotel, restoran, rumah makan, warung, dan sejenisnya, baik dikonsumsi di tempat maupun tidak (termasuk yang diserahkan oleh usaha jasa boga/katering), karena sudah menjadi objek <strong>Pajak Daerah (PBJT/PB1)</strong>.</p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>2. Uang</strong>
+          <p>Uang kartal (kertas dan logam) yang digunakan sebagai alat pembayaran yang sah (kecuali uang kuno/koleksi numismatik yang diperjualbelikan sebagai barang koleksi).</p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>3. Emas Batangan untuk Kepentingan Cadangan Devisa Negara</strong>
+          <p>Emas batangan khusus yang ditujukan untuk kepentingan cadangan devisa negara. <em>Catatan: Emas batangan selain untuk cadangan devisa negara tetap merupakan BKP (mendapat fasilitas PPN dibebaskan sesuai PP 49/2022).</em></p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>4. Surat Berharga</strong>
+          <p>Meliputi saham, obligasi, surat utang negara, cek, bilyet giro, wesel, dan instrumen pasar modal/pasar uang lainnya.</p>
+        </div>
+      </div>
+
+      <!-- Kolom Non-JKP -->
+      <div>
+        <h3>2. Jenis Jasa Tidak Dikenai PPN (Non-JKP)</h3>
+
+        <div class="item-card searchable-item">
+          <strong>1. Jasa Keagamaan</strong>
+          <p>Jasa pelayanan rumah ibadah, jasa pemberian khotbah atau dakwah, jasa penyelenggaraan kegiatan keagamaan, dan jasa lainnya di bidang keagamaan.</p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>2. Jasa Kesenian dan Hiburan</strong>
+          <p>Meliputi semua jenis jasa yang dilakukan oleh pekerja seni dan hiburan yang merupakan objek <strong>Pajak Daerah (PBJT)</strong>, seperti tontonan film, pagelaran kesenian/musik/tari, pameran, diskotek, karaoke, dan pertandingan olahraga.</p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>3. Jasa Perhotelan</strong>
+          <p>Jasa penyewaan kamar dan/atau penyewaan ruangan di hotel yang merupakan objek <strong>Pajak Daerah (PBJT)</strong>.</p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>4. Jasa yang Disediakan oleh Pemerintah</strong>
+          <p>Jasa yang disediakan pemerintah dalam rangka menjalankan pemerintahan secara umum yang tidak dapat disediakan oleh pihak swasta (contoh: pemberian IMB/PBG, pembuatan KTP, paspor, dan akta catatan sipil).</p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>5. Jasa Penyediaan Tempat Parkir</strong>
+          <p>Jasa penyediaan atau penyelenggaraan tempat parkir yang dilakukan oleh pemilik tempat parkir atau pengusaha pengelola tempat parkir kepada pengguna tempat parkir (objek <strong>Pajak Daerah</strong>).</p>
+        </div>
+
+        <div class="item-card searchable-item">
+          <strong>6. Jasa Boga atau Katering</strong>
+          <p>Semua kegiatan pelayanan penyediaan makanan dan minuman yang merupakan objek <strong>Pajak Daerah (PBJT)</strong>, baik untuk pesta, perkantoran, maupun instansi.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-badge">
+      <strong>Perbedaan Penting pasca-UU HPP:</strong><br>
+      Barang kebutuhan pokok (beras, gabah, jagung, sagu, kedelai, garam, daging, telur, susu, buah-buahan, sayur-sayuran), jasa kesehatan medis, jasa pendidikan, jasa angkutan umum, dan jasa keuangan telah dipindahkan dari Non-BKP/Non-JKP menjadi <strong>BKP/JKP Tertentu yang Dibebaskan dari Pengenaan PPN</strong> (PP 49 Tahun 2022), sehingga secara administrasi tetap merupakan objek PPN dengan fasilitas pembebasan (Kode Faktur 08).
+    </div>
+  </div>
+
+  <!-- TAB 2: PPh 21 -->
+  <div id="pph21" class="tab-content">
+    <h2>PPh Pasal 21 (Tarif Progresif Pasal 17 & TER)</h2>
+    <div class="grid-2">
+      <div>
+        <p>Pemotongan bulanan menggunakan <strong>Tarif Efektif Rata-rata (TER)</strong> sesuai status PTKP (PP 58/2023), sedangkan perhitungan masa pajak terakhir (Desember) memakai tarif progresif Pasal 17 atas Penghasilan Kena Pajak (PKP).</p>
+        <div class="formula-box">
+          PKP Tahunan = Penghasilan Neto Setahun - PTKP<br>
+          PPh 21 = Tarif Progresif Pasal 17 × PKP
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Lapisan PKP Tahunan</th>
+              <th>Tarif</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>s.d. Rp 60.000.000</td><td>5%</td></tr>
+            <tr><td>Di atas Rp 60 jt – Rp 250 jt</td><td>15%</td></tr>
+            <tr><td>Di atas Rp 250 jt – Rp 500 jt</td><td>25%</td></tr>
+            <tr><td>Di atas Rp 500 jt – Rp 5 Miliar</td><td>30%</td></tr>
+            <tr><td>Di atas Rp 5 Miliar</td><td>35%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-box">
+        <h3>Simulasi PPh 21 Tahunan (Pasal 17)</h3>
+        <div class="form-group">
+          <label>Penghasilan Neto Setahun (Rp)</label>
+          <input type="number" id="pph21-neto" value="150000000" min="0">
+        </div>
+        <div class="form-group">
+          <label>Status PTKP</label>
+          <select id="pph21-ptkp">
+            <option value="54000000">TK/0 - Tidak Kawin (Rp 54.000.000)</option>
+            <option value="58500000">K/0 - Kawin, 0 Tanggungan (Rp 58.500.000)</option>
+            <option value="63000000">K/1 - Kawin, 1 Tanggungan (Rp 63.000.000)</option>
+            <option value="67500000">K/2 - Kawin, 2 Tanggungan (Rp 67.500.000)</option>
+            <option value="72000000">K/3 - Kawin, 3 Tanggungan (Rp 72.000.000)</option>
+          </select>
+        </div>
+        <button type="button" class="calc-btn" onclick="hitungPPh21()">Hitung PPh 21 Tahunan</button>
+        <div class="result-box">
+          <div class="result-row"><span>PKP (Dibulatkan ribuan):</span><span id="res-21-pkp">Rp 0</span></div>
+          <div class="result-row"><span>PPh 21 Setahun:</span><span id="res-21-tax">Rp 0</span></div>
+          <div class="result-row"><span>Rata-rata per Bulan:</span><span id="res-21-month">Rp 0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: UMKM -->
+  <div id="umkm" class="tab-content">
+    <h2>PPh Final UMKM (PP 55 Tahun 2022)</h2>
+    <div class="grid-2">
+      <div>
+        <p>Berlaku bagi Wajib Pajak dengan peredaran bruto (omzet) tidak melebihi <strong>Rp 4,8 Miliar</strong> dalam satu tahun pajak. Khusus WP Orang Pribadi, omzet sampai dengan <strong>Rp 500 Juta</strong> pertama dalam setahun bebas pajak (0%).</p>
+        <div class="formula-box">
+          WP Orang Pribadi: 0,5% × (Omzet Kumulatif - Rp 500 Juta)<br>
+          WP Badan: 0,5% × Omzet Bruto Bulanan
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Subjek Wajib Pajak</th>
+              <th>Batas Waktu Tarif 0,5%</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Wajib Pajak Orang Pribadi</td><td>Maksimal 7 Tahun Pajak</td></tr>
+            <tr><td>CV, Firma, Koperasi, BUMDes</td><td>Maksimal 4 Tahun Pajak</td></tr>
+            <tr><td>Perseroan Terbatas (PT)</td><td>Maksimal 3 Tahun Pajak</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-box">
+        <h3>Simulasi PPh Final UMKM</h3>
+        <div class="form-group">
+          <label>Jenis Wajib Pajak</label>
+          <select id="umkm-type">
+            <option value="op">Orang Pribadi (Bebas pajak s.d. Rp 500 Juta)</option>
+            <option value="badan">Badan Usaha (PT / CV / Firma)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Omzet Kumulatif Tahun Berjalan (Rp)</label>
+          <input type="number" id="umkm-omzet" value="750000000" min="0">
+        </div>
+        <button type="button" class="calc-btn" onclick="hitungUMKM()">Hitung PPh Final</button>
+        <div class="result-box">
+          <div class="result-row"><span>Omzet Kena Pajak:</span><span id="res-umkm-dpp">Rp 0</span></div>
+          <div class="result-row"><span>PPh Final (0,5%):</span><span id="res-umkm-tax">Rp 0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: PPh 23 -->
+  <div id="pph23" class="tab-content">
+    <h2>PPh Pasal 23 (Modal & Jasa)</h2>
+    <div class="grid-2">
+      <div>
+        <p>Dipotong oleh pihak pembayar penghasilan atas transaksi modal, penyerahan jasa, atau penyelenggaraan kegiatan selain yang telah dipotong PPh Pasal 21.</p>
+        <div class="formula-box">
+          PPh Pasal 23 = Tarif (15% atau 2%) × Jumlah Bruto
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Objek Pajak</th>
+              <th>Tarif</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Dividen (non-pengecualian), Bunga, Royalti, Hadiah/Penghargaan</td><td>15%</td></tr>
+            <tr><td>Sewa & penghasilan lain sehubungan penggunaan harta (kecuali tanah/bangunan)</td><td>2%</td></tr>
+            <tr><td>Jasa Teknik, Jasa Manajemen, Jasa Konsultan, & Jasa Lain (PMK 141/2015)</td><td>2%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">*Tarif naik 100% lebih tinggi jika penerima penghasilan tidak memiliki NPWP/NIK tervalidasi.</p>
+      </div>
+
+      <div class="calc-box">
+        <h3>Simulasi Potong PPh Pasal 23</h3>
+        <div class="form-group">
+          <label>Kategori Objek PPh 23</label>
+          <select id="pph23-rate">
+            <option value="0.02">Jasa / Sewa Harta Non-Properti (2%)</option>
+            <option value="0.15">Royalti / Bunga / Hadiah (15%)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nilai Bruto Tagihan (Rp)</label>
+          <input type="number" id="pph23-amount" value="25000000" min="0">
+        </div>
+        <button type="button" class="calc-btn" onclick="hitungPPh23()">Hitung PPh 23</button>
+        <div class="result-box">
+          <div class="result-row"><span>PPh 23 Dipotong:</span><span id="res-23-tax">Rp 0</span></div>
+          <div class="result-row"><span>Kas Diterima Rekanan:</span><span id="res-23-net">Rp 0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: PPh Badan -->
+  <div id="badan" class="tab-content">
+    <h2>PPh Badan (Pasal 17 & Fasilitas Pasal 31E)</h2>
+    <div class="grid-2">
+      <div>
+        <p>Tarif umum PPh Badan adalah <strong>22%</strong> dari Penghasilan Kena Pajak (laba fiskal). Wajib Pajak Badan dengan omzet sampai dengan Rp 50 Miliar mendapat pengurangan tarif sebesar 50% (menjadi <strong>11%</strong>) untuk bagian omzet sampai dengan Rp 4,8 Miliar.</p>
+        <div class="formula-box">
+          Omzet ≤ Rp 4,8 M: 11% × Laba Fiskal<br>
+          Omzet > Rp 4,8 M s.d. Rp 50 M: Fasilitas Pasal 31E<br>
+          Omzet > Rp 50 M: 22% × Laba Fiskal
+        </div>
+      </div>
+
+      <div class="calc-box">
+        <h3>Simulasi PPh Badan</h3>
+        <div class="form-group">
+          <label>Peredaran Bruto / Omzet Setahun (Rp)</label>
+          <input type="number" id="badan-omzet" value="10000000000" min="0">
+        </div>
+        <div class="form-group">
+          <label>Penghasilan Kena Pajak / Laba Fiskal (Rp)</label>
+          <input type="number" id="badan-pkp" value="1200000000" min="0">
+        </div>
+        <button type="button" class="calc-btn" onclick="hitungBadan()">Hitung PPh Badan</button>
+        <div class="result-box">
+          <div class="result-row"><span>PKP Dapat Fasilitas (11%):</span><span id="res-badan-fas">Rp 0</span></div>
+          <div class="result-row"><span>PKP Non-Fasilitas (22%):</span><span id="res-badan-non">Rp 0</span></div>
+          <div class="result-row"><span>Total PPh Badan:</span><span id="res-badan-tax">Rp 0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Helper format Rupiah
+  const formatRp = (angka) => {
+    return "Rp " + Math.round(angka).toLocaleString("id-ID");
+  };
+
+  // Navigasi Tab
+  function openTab(tabId, btnElement) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+    
+    const targetTab = document.getElementById(tabId);
+    if (targetTab) {
+      targetTab.classList.add("active");
+    }
+    if (btnElement) {
+      btnElement.classList.add("active");
+    }
+  }
+
+  // Filter Pencarian Non-BKP & Non-JKP
+  function filterNonPPN() {
+    const keyword = document.getElementById("search-non-ppn").value.toLowerCase();
+    const cards = document.querySelectorAll(".searchable-item");
+    cards.forEach(card => {
+      const text = card.innerText.toLowerCase();
+      card.style.display = text.includes(keyword) ? "block" : "none";
+    });
+  }
+
+  // 1. Hitung PPN (Termasuk Non-BKP & Non-JKP)
+  function hitungPPN() {
+    const type = document.getElementById("ppn-type").value;
+    const harga = parseFloat(document.getElementById("ppn-amount").value) || 0;
+    
+    let statusText = "";
+    let dpp = 0;
+    let ppn = 0;
+
+    if (type === "umum") {
+      statusText = "Kena PPN (DPP 11/12)";
+      dpp = harga * (11 / 12);
+      ppn = dpp * 0.12;
+    } else if (type === "mewah") {
+      statusText = "Kena PPN (Tarif 12%)";
+      dpp = harga;
+      ppn = dpp * 0.12;
+    } else if (type === "non_objek") {
+      statusText = "Non-BKP / Non-JKP (Bebas PPN)";
+      dpp = 0;
+      ppn = 0;
+    }
+
+    document.getElementById("res-ppn-status").innerText = statusText;
+    document.getElementById("res-ppn-dpp").innerText = formatRp(dpp);
+    document.getElementById("res-ppn-tax").innerText = formatRp(ppn);
+    document.getElementById("res-ppn-total").innerText = formatRp(harga + ppn);
+  }
+
+  // 2. Hitung PPh 21 Progresif Pasal 17
+  function hitungPPh21() {
+    const neto = parseFloat(document.getElementById("pph21-neto").value) || 0;
+    const ptkp = parseFloat(document.getElementById("pph21-ptkp").value) || 0;
+    let pkp = Math.max(0, Math.floor((neto - ptkp) / 1000) * 1000);
+    let sisa = pkp;
+    let pajak = 0;
+
+    const layers = [
+      { limit: 60000000, rate: 0.05 },
+      { limit: 190000000, rate: 0.15 },
+      { limit: 250000000, rate: 0.25 },
+      { limit: 4500000000, rate: 0.30 },
+      { limit: Infinity, rate: 0.35 }
+    ];
+
+    for (const layer of layers) {
+      if (sisa <= 0) break;
+      const kena = Math.min(sisa, layer.limit);
+      pajak += kena * layer.rate;
+      sisa -= kena;
+    }
+
+    document.getElementById("res-21-pkp").innerText = formatRp(pkp);
+    document.getElementById("res-21-tax").innerText = formatRp(pajak);
+    document.getElementById("res-21-month").innerText = formatRp(pajak / 12);
+  }
+
+  // 3. Hitung PPh Final UMKM
+  function hitungUMKM() {
+    const type = document.getElementById("umkm-type").value;
+    const omzet = parseFloat(document.getElementById("umkm-omzet").value) || 0;
+    const dpp = type === "op" ? Math.max(0, omzet - 500000000) : omzet;
+    const pajak = dpp * 0.005;
+
+    document.getElementById("res-umkm-dpp").innerText = formatRp(dpp);
+    document.getElementById("res-umkm-tax").innerText = formatRp(pajak);
+  }
+
+  // 4. Hitung PPh Pasal 23
+  function hitungPPh23() {
+    const rate = parseFloat(document.getElementById("pph23-rate").value) || 0;
+    const bruto = parseFloat(document.getElementById("pph23-amount").value) || 0;
+    const pajak = bruto * rate;
+
+    document.getElementById("res-23-tax").innerText = formatRp(pajak);
+    document.getElementById("res-23-net").innerText = formatRp(bruto - pajak);
+  }
+
+  // 5. Hitung PPh Badan (Pasal 31E)
+  function hitungBadan() {
+    const omzet = parseFloat(document.getElementById("badan-omzet").value) || 0;
+    const pkp = parseFloat(document.getElementById("badan-pkp").value) || 0;
+    let pkpFasilitas = 0;
+
+    if (omzet > 0) {
+      if (omzet <= 4800000000) {
+        pkpFasilitas = pkp;
+      } else if (omzet <= 50000000000) {
+        pkpFasilitas = (4800000000 / omzet) * pkp;
+      }
+    }
+
+    const pkpNonFasilitas = Math.max(0, pkp - pkpFasilitas);
+    const totalPajak = (pkpFasilitas * 0.11) + (pkpNonFasilitas * 0.22);
+
+    document.getElementById("res-badan-fas").innerText = formatRp(pkpFasilitas);
+    document.getElementById("res-badan-non").innerText = formatRp(pkpNonFasilitas);
+    document.getElementById("res-badan-tax").innerText = formatRp(totalPajak);
+  }
+
+  // Inisialisasi perhitungan awal saat halaman dimuat
+  hitungPPN();
+  hitungPPh21();
+  hitungUMKM();
+  hitungPPh23();
+  hitungBadan();
+</script>
+
+</body>
+</html>
